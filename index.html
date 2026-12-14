@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bol kar Bill</title>
+<meta name="claude:search" content="A shop billing tool where you speak items, quantities and prices and a bill is made. Item names can be shown in Urdu or English. Works like a voice invoice or parchi maker for small shops, with WhatsApp sharing and saved bills.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d3f9b">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700;800&family=Courier+Prime&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark;--desk:#dfe6ef;--paper:#fcfdff;--rule:#cfdcee;--margin:#d8483d;--ink:#1d3f9b;--btn:#1d3f9b;--tx:#1c2433;--mut:#5d6b82;--fld:#eef3fa;--tint:#e3ecfb;--dng:#b42318}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--desk:#0f141d;--paper:#1a2130;--rule:#2a3650;--margin:#ff7a6e;--ink:#9db8ff;--btn:#3b5fd0;--tx:#e6ebf5;--mut:#93a1ba;--fld:#232d42;--tint:#25324d;--dng:#ff8a80}}
+:root[data-theme="dark"]{color-scheme:dark;--desk:#0f141d;--paper:#1a2130;--rule:#2a3650;--margin:#ff7a6e;--ink:#9db8ff;--btn:#3b5fd0;--tx:#e6ebf5;--mut:#93a1ba;--fld:#232d42;--tint:#25324d;--dng:#ff8a80}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--desk);color:var(--tx);font-family:"Mukta","Noto Nastaliq Urdu",system-ui,sans-serif;font-size:14px;line-height:1.4}
+main{max-width:560px;margin:0 auto;padding:8px}
+[hidden]{display:none!important}
+input,select,textarea,button{font:inherit;font-size:13px;color:var(--tx);background:var(--fld);border:1px solid var(--rule);border-radius:6px;padding:5px 8px;line-height:1.35}
+input,textarea{min-width:0}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--ink);background:var(--tint)}
+button{cursor:pointer;font-weight:600;position:relative;overflow:hidden;transition:transform .15s cubic-bezier(.34,1.56,.64,1)}
+button:active{transform:scale(.92)}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut);font-size:12px}
+.bar{display:flex;gap:6px;align-items:center}
+#mic{flex:none;width:42px;height:42px;border-radius:50%;padding:0;font-size:1.15rem;background:var(--btn);color:#fff;border:0}
+#mic.on{background:#c62828;animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(198,40,40,.5)}100%{box-shadow:0 0 0 12px rgba(198,40,40,0)}}
+#txt{flex:1}
+#add,#save{background:var(--btn);color:#fff;border-color:var(--btn)}
+#heard{margin:4px 2px 8px;color:var(--mut);font-size:12px;min-height:18px}
+.sheet{position:relative;background:var(--paper);border-radius:4px;padding:6px 10px 8px 24px;margin-bottom:10px;box-shadow:0 1px 0 var(--rule),0 6px 14px rgba(20,35,60,.12)}
+.sheet::before{content:"";position:absolute;left:16px;top:0;bottom:0;width:1.5px;background:var(--margin);opacity:.65}
+.who{display:flex;gap:6px;margin-bottom:2px}
+.who input{flex:1;background:transparent;border:0;border-bottom:1px dashed var(--rule);border-radius:0;padding:3px 2px}
+.who button{padding:3px 8px;font-size:12px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 38px 50px 54px 18px;gap:3px;align-items:center;border-bottom:1px solid var(--rule);min-height:30px}
+.it input{width:100%;background:transparent;border:0;border-radius:0;padding:3px 2px;font-size:13px}
+.it input[type=number]{text-align:end}
+.it.newrow{animation:pop .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+.unc{box-shadow:inset 0 -2px #d9822b}
+.it.pend{opacity:.6}
+.lt{text-align:end;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.f-x{padding:0;background:transparent;border:0;color:var(--mut);font-size:12px}
+.f-x:active{transform:rotate(90deg) scale(.85)}
+.hd{font-size:11px;font-weight:600;color:var(--mut)}
+.hd span:nth-child(2),.hd span:nth-child(3){text-align:end}
+.empty{text-align:center;color:var(--mut);padding:10px 4px;font-size:12px}
+.tot{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:5;width:max-content;margin:8px 0 0 auto;padding:0 10px;border:2px solid var(--margin);outline:1px solid var(--margin);outline-offset:2px;border-radius:4px;color:var(--margin);background:var(--paper);font-weight:800;font-size:1.1rem;transform:rotate(-2deg)}
+.bump{animation:thump .35s ease}
+@keyframes thump{40%{transform:scale(1.2) rotate(-2deg)}}
+#bill{white-space:pre-wrap;font-family:"Courier Prime",ui-monospace,monospace;font-size:12px;line-height:1.45;margin:6px 0;color:var(--tx)}
+.hist{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--rule)}
+.hist b{display:block;font-size:13px}
+.hist button{padding:3px 7px;font-size:12px}
+.mid{display:flex;gap:8px;align-items:center}
+.av{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.flash{animation:flash .9s ease}
+@keyframes flash{0%{background:var(--tint)}}
+.wa{background:#25d366;color:#073b1a;border-color:#25d366}
+.danger{color:var(--dng);border-color:var(--dng);background:transparent}
+#edbar{margin-bottom:4px;color:var(--ink);font-weight:600;font-size:12px}
+details.sheet summary{cursor:pointer;list-style:none;font-weight:700}
+summary::-webkit-details-marker{display:none}
+.stack{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+details[open]>.stack{animation:drop .25s ease}
+@keyframes drop{from{opacity:0;transform:translateY(-6px)}}
+.rp{position:absolute;border-radius:50%;background:rgba(255,255,255,.5);transform:scale(0);animation:rip .55s ease-out;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+a{color:var(--ink)}
+@media print{body *{visibility:hidden}#billcard,#billcard *{visibility:visible}#billcard{position:absolute;inset:0;box-shadow:none}}
+</style>
+</head>
+<body>
+<main>
+<div class="bar"><button class="mic" id="mic" aria-label="Bolna shuru karein">🎤</button><input id="txt" dir="auto" placeholder="Bolein ya yahan likh dein" aria-label="Likh kar add karein"><button id="add">Add</button><button id="undo" aria-label="Wapas">↩</button></div>
+<div id="heard">Misal: “2 kilo chawal 600, 1 dozen anday 300 aur 3 chini 150”</div>
+
+<div class="sheet">
+  <div id="edbar" hidden></div>
+  <div class="who"><input id="cust" dir="auto" placeholder="Gahak ka naam" aria-label="Gahak ka naam"><input id="cphone" type="tel" placeholder="WhatsApp number" aria-label="Gahak ka WhatsApp number"><button id="blank">+ Row</button></div>
+  <div class="it hd" id="hd" hidden><span>Item</span><span>Miqdar</span><span>Rate</span><span style="text-align:end">Rakam</span><span></span></div>
+  <div id="rows"></div>
+  <div id="empty" class="empty"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><br>Abhi koi item nahi. Mic dabayein ya likhein.</div>
+  <div class="tot" id="total">Total: 0</div>
+</div>
+
+<div class="sheet" id="billcard">
+  <div class="row" style="justify-content:space-between"><b>Bill</b><button id="copy">Copy</button></div>
+  <div id="bill" dir="auto" class="mut">Items add karein to bill yahan banega.</div>
+  <div class="row"><button class="pill" id="save" style="flex:1">✅ Mehfooz karein</button><button id="wa" class="wa">WhatsApp</button><button id="clear" class="danger">🗑 Clear</button><button id="cedit" hidden>Edit cancel</button></div>
+  <div id="wamsg" class="mut" style="margin-top:8px"></div>
+  <div class="row"><button id="prt">🖨 Print / PDF</button></div>
+</div>
+
+<div class="sheet"><b>Mehfooz bills</b> <span class="mut" id="hnote"></span><div id="hist"></div><p class="mut">Bills isi device aur browser mein mehfooz hote hain. Settings mein Backup zaroor lein.</p></div>
+
+<details class="sheet" id="prof"><summary>⚙️ Settings <span class="mut" style="font-weight:400">(zubaan, dukaan, backup)</span></summary>
+<div class="stack">
+  <div class="row"><label>Bolne ki zuban <select id="sl"><option value="ur-PK">Urdu</option><option value="hi-IN">Hindi</option><option value="en-US">English</option></select></label>
+  <label>Bill ki zuban <select id="bl"><option value="ur">Urdu</option><option value="en">English</option><option value="both">Dono</option></select></label></div>
+  <input id="shop" dir="auto" placeholder="Dukaan / store ka naam" aria-label="Dukaan ka naam">
+  <input id="owner" dir="auto" placeholder="Aapka (malik ka) naam" aria-label="Malik ka naam">
+  <input id="sphone" type="tel" placeholder="Dukaan ka phone number" aria-label="Dukaan ka phone">
+  <input id="desc" dir="auto" placeholder="Dukaan ki tafseel (maslan: Kiryana aur ghar ka saaman)" aria-label="Dukaan ki tafseel">
+  <input id="greet" dir="auto" placeholder="Bill ke aakhir mein shukriya / greeting" aria-label="Greeting">
+  <input id="cc" inputmode="numeric" placeholder="Country code (Pakistan: 92)" aria-label="Country code">
+  <div class="row"><button id="bkb" style="flex:1">💾 Backup banayein</button><button id="rst" style="flex:1">♻️ Restore</button></div>
+  <input id="bkf" type="file" accept="application/json,.json" aria-label="Backup file chunein">
+  <textarea id="bk" rows="4" placeholder="Backup ka text yahan aayega. Restore ke liye purana backup yahan paste karein." aria-label="Backup text"></textarea>
+  <div id="bkmsg" class="mut"></div>
+  <div class="mut">Privacy: jo aap bolte hain (gahak ka naam, items) samajhne ke liye Claude ko bheja jata hai. Bills sirf aap ke device par rehte hain.</div>
+</div></details>
+</main>
+<script>
+const D=[["chawal","چاول","rice"],["chini","چینی","sugar"],["cheeni","چینی","sugar"],["atta","آٹا","flour"],["aata","آٹا","flour"],["anday","انڈے","eggs"],["anda","انڈا","egg"],["doodh","دودھ","milk"],["chai","چائے","tea"],["daal","دال","lentils"],["namak","نمک","salt"],["tel","تیل","oil"],["ghee","گھی","ghee"],["sabun","صابن","soap"],["biscuit","بسکٹ","biscuit"],["aloo","آلو","potato"],["pyaz","پیاز","onion"],["tamatar","ٹماٹر","tomato"],["roti","روٹی","bread"],["bread","ڈبل روٹی","bread"],["pani","پانی","water"],["murgi","مرغی","chicken"],["gosht","گوشت","meat"],["mirch","مرچ","chilli"],["haldi","ہلدی","turmeric"],["kela","کیلا","banana"],["seb","سیب","apple"],["rice","چاول","rice"],["sugar","چینی","sugar"],["milk","دودھ","milk"],["eggs","انڈے","eggs"],["egg","انڈا","egg"],["tea","چائے","tea"],["oil","تیل","oil"],["salt","نمک","salt"],["flour","آٹا","flour"],["soap","صابن","soap"],["چاول","چاول","rice"],["چینی","چینی","sugar"],["آٹا","آٹا","flour"],["انڈے","انڈے","eggs"],["دودھ","دودھ","milk"],["چائے","چائے","tea"],["دال","دال","lentils"],["نمک","نمک","salt"],["تیل","تیل","oil"],["گھی","گھی","ghee"],["صابن","صابن","soap"],["आटा","آٹا","flour"],["चावल","چاول","rice"],["चीनी","چینی","sugar"],["दूध","دودھ","milk"],["अंडे","انڈے","eggs"],["चाय","چائے","tea"],["दाल","دال","lentils"],["नमक","نمک","salt"],["तेल","تیل","oil"]];
+const NW={ek:1,aik:1,ایک:1,एक:1,do:2,دو:2,दो:2,teen:3,تین:3,तीन:3,char:4,چار:4,चार:4,panch:5,paanch:5,پانچ:5,पांच:5,che:6,chay:6,chhe:6,چھ:6,saat:7,सात:7,سات:7,aath:8,آٹھ:8,nau:9,نو:9,das:10,دس:10,दस:10,
+gyarah:11,گیارہ:11,barah:12,بارہ:12,terah:13,تیرہ:13,chaudah:14,چودہ:14,pandrah:15,پندرہ:15,solah:16,سولہ:16,satrah:17,سترہ:17,atharah:18,اٹھارہ:18,unnees:19,انیس:19,
+bees:20,بیس:20,pachees:25,پچیس:25,tees:30,تیس:30,chalees:40,چالیس:40,pachas:50,پچاس:50,saath:60,ساٹھ:60,sattar:70,ستر:70,assi:80,اسی:80,nabbe:90,نوے:90,
+dhai:2.5,ڈھائی:2.5,derh:1.5,ڈیڑھ:1.5,aadha:.5,آدھا:.5,sau:100,سو:100,सौ:100,hazar:1000,hazaar:1000,ہزار:1000,हज़ार:1000};
+const RU="ikkees baees teyees chaubees pachees chhabbees sattaees athaees untees tees ikattees battees taintees chauntees paintees chhattees saintees artees untalees chalees iktalees bayalees taintalees chauwalees paintalees chhiyalees saintalees artalees unchaas pachaas ikyavan baavan tirpan chauvan pachpan chhappan sattavan atthavan unsath saath iksath baasath tirsath chaunsath painsath chhiyasath sarsath arsath unhattar sattar ikhattar bahattar tihattar chauhattar pachhattar chhihattar satattar athattar unaasi assi ikyaasi bayaasi tiraasi churaasi pachaasi chhiyaasi sattaasi athaasi navaasi nabbe ikyaanve baanve tiraanve chauraanve pachaanve chhiyaanve sattaanve atthaanve ninyaanve".split(" "),UR="اکیس بائیس تئیس چوبیس پچیس چھبیس ستائیس اٹھائیس انتیس تیس اکتیس بتیس تینتیس چونتیس پینتیس چھتیس سینتیس اڑتیس انتالیس چالیس اکتالیس بیالیس تینتالیس چوالیس پینتالیس چھیالیس سینتالیس اڑتالیس انچاس پچاس اکیاون باون ترپن چون پچپن چھپن ستاون اٹھاون انسٹھ ساٹھ اکسٹھ باسٹھ ترسٹھ چونسٹھ پینسٹھ چھیاسٹھ سڑسٹھ اڑسٹھ انہتر ستر اکہتر بہتر تہتر چوہتر پچھتر چھہتر ستتر اٹھہتر اناسی اسی اکیاسی بیاسی تراسی چوراسی پچاسی چھیاسی ستاسی اٹھاسی نواسی نوے اکیانوے بانوے ترانوے چورانوے پچانوے چھیانوے ستانوے اٹھانوے ننانوے".split(" ");
+RU.forEach((w,i)=>{NW[w]=21+i});UR.forEach((w,i)=>{if(NW[w]===undefined)NW[w]=21+i});
+Object.assign(NW,{ikkis:21,ekees:21,bais:22,baais:22,taees:23,chobees:24,pachis:25,pachchees:25,chhabbis:26,chaar:4,nao:9,sawa:1.25,سوا:1.25});
+const MOD={saade:.5,ساڑھے:.5,"साढ़े":.5,paune:-.25,پونے:-.25};
+const UN=["pao","seer","پاؤ","سیر","kilo","kg","dozen","darjan","litre","liter","packet","pkt","gram","کلو","درجن","لیٹر","پیکٹ","किलो","दर्जन","लीटर"];
+const SKIP=["rupay","rupaye","rupees","rs","روپے","روپیہ","रुपये","ka","ki","ke","کا","کی","کے","का","की","के","price","rate"];
+const $=id=>document.getElementById(id);
+const r2=x=>Math.round(x*100)/100;
+let items=[],prev=null,curDate="",curId=null,curProf=null,bills=[],lastTot=null,shown=0;
+const tok=s=>s.toLowerCase().replace(/(\d),(?=\d{3}(?!\d))/g,"$1").replace(/[,،]/g," ").replace(/(?<!\d)\.|\.(?!\d)/g," ").split(/\s+/).filter(Boolean);
+function numsIn(s){const t=tok(s),o=[];for(let i=0;i<t.length;){const r=readNum(t,i);if(r){o.push(r[0]);i=r[1]}else i++}return o}
+let uidn=0;const uid=()=>++uidn;
+function num(t){if(/^\d+(\.\d+)?$/.test(t))return +t;const v=NW[t];return v===undefined?null:v}
+function readNum(t,i){let tot=0,cur=0,j=i,small=false,any=false,mod=0;
+  for(;j<t.length;j++){const w=t[j];
+    if(MOD[w]!==undefined&&!small){mod=MOD[w];continue}
+    const n=num(w);if(n===null)break;if(j>i&&/^\d/.test(w))break;
+    if(n===100){cur=(cur||1)*100;small=false}
+    else if(n===1000){tot+=(cur||1)*1000;cur=0;small=false}
+    else{if(small)break;cur+=n+mod;mod=0;small=true}
+    any=true}
+  return any?[r2(tot+cur),j]:null}
+function parse(line){
+  if(/\+|\bplus\b|جمع|\bjama\b/i.test(line)){const ns=line.replace(/,/g,"").match(/\d+(\.\d+)?/g);if(ns&&ns.length>1)return{name:ns.join(" + "),qty:1,unit:"",price:r2(ns.reduce((t,n)=>t+ +n,0))}}
+  const t=tok(line),nums=[],words=[];let unit="",sePos=-1;
+  for(let i=0;i<t.length;){const w=t[i];
+    if(UN.includes(w)){unit=w;i++;continue}
+    if(w==="se"||w==="سے"||w==="से"){sePos=nums.length;i++;continue}
+    if(SKIP.includes(w)){i++;continue}
+    const r=readNum(t,i);if(r){nums.push(r[0]);i=r[1];continue}
+    words.push(w);i++}
+  if(!words.length&&!nums.length)return null;
+  let q=1,p=0;
+  if(sePos>0){p=nums[sePos-1];const o=nums.filter((_,k)=>k!==sePos-1);if(o.length)q=o[0]}
+  else if(nums.length>=2){q=nums[0];p=nums[nums.length-1]/(q||1)}
+  else if(nums.length===1)p=nums[0];
+  return{name:words.join(" "),qty:q,unit,price:Math.round(p*10000)/10000}}
+const SMP=(async()=>{try{return window.claude?await claude.use("sample"):null}catch(e){return null}})();
+let NOAI=false;SMP.then(v=>{if(!v)NOAI=true});
+const PROMPT=`You are an exact billing parser for a small shop in Pakistan/India. The text below is a speech transcript in Urdu, Hindi, Roman Urdu, English or a mix. Extract every purchased line item. Return ONLY a JSON object {"customer":string,"items":[...]}, no other text. If the speaker begins by naming the person the bill is for (for example 'Ahmed', 'Ali bhai ka bill', 'Bilal sahab ke liye'), put only that person's name in customer, in the script it was spoken, and do not treat it as an item; otherwise customer is an empty string. Never put a product name in customer. Each element of items: {"original":item name as spoken,"ur":correct standard Urdu name in Urdu script,"en":correct English name,"qty":number,"unit":unit like kg, dozen, litre, piece or empty,"amount":number,"per_unit":boolean,"sum_parts":[numbers heard, only when numbers are added together, else empty],"unclear":boolean}. Rules: convert spoken numbers (ek, do, teen, sau, hazar, dhai, derh, saray etc.) to exact digits. The word se/سے/से (or fi/per/har/each) after a number means that number is the rate for ONE unit: set per_unit true and amount to that rate. Otherwise the number is the line total: set per_unit false and amount to it. Examples: 'cheeni 150' -> qty 1, amount 150, per_unit false. 'cheeni 5 kilo 150 se' -> qty 5, amount 150, per_unit true. '150 se 5' -> empty names, qty 5, amount 150, per_unit true. '100' alone -> empty names, qty 1, amount 100, per_unit false. Do no arithmetic yourself, only report the numbers heard. A phrase with only numbers and no item name is valid, so return empty strings for the names. If the speaker adds numbers together (for example '5 + 5 + 60 + 70', or with the words plus, jama, جمع), return ONE item with qty 1, per_unit false, amount 0, sum_parts listing each number heard, and the item name if one was spoken (else empty strings). Never add them yourself. Digits may carry decimals (1.5) or thousands commas (1,500 means 1500). Never invent an item, quantity or price. If a price or quantity is missing or you are not sure you heard it right, set unclear to true and use 0 for the missing number. Transcript: `;
+async function ask(s,tier){
+  if(!navigator.onLine)return null;
+  const sm=await Promise.race([SMP,new Promise(r=>setTimeout(()=>r(null),8000))]);
+  if(!sm)return null;
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);
+  try{return await sm.json(PROMPT+s,{signal:ac.signal,modelTier:tier||"quick"})}finally{clearTimeout(tm)}}
+function snap(){prev=JSON.stringify(items)}
+const SPLIT=/\s+aur\s+|\s+and\s+|\s+और\s+|\s+اور\s+|,(?!\d{3}\b)|،|\n/i;
+function build(r,s){
+  const list=(Array.isArray(r)?r:(r.items||[])).filter(Boolean);
+  const add=list.map(x=>{const sp=Array.isArray(x.sum_parts)?x.sum_parts.map(Number).filter(n=>n):[],lbl=String((x.original||x.en||"")||(sp.length>1?sp.join(" + "):"")),q0=+x.qty||1,a0=sp.length?r2(sp.reduce((t,n)=>t+n,0)):(+x.amount||0),p=x.per_unit?a0:Math.round(a0/q0*10000)/10000;
+    return{id:uid(),name:lbl,orig:lbl,ur:x.ur?String(x.ur):"",en:x.en?String(x.en):"",qty:q0,unit:String(x.unit||""),price:p,unclear:!!x.unclear||!(p>0),_n:[q0,a0,...sp]}});
+  const have=new Set(add.flatMap(a=>a._n));
+  return{add,miss:add.length?numsIn(s).filter(n=>n>0&&!have.has(n)):[]}}
+async function addText(s){
+  s=s.trim();if(!s)return;snap();
+  const loc=s.split(SPLIT).map(x=>x.trim()).filter(Boolean).map(parse).filter(Boolean);
+  const prov=loc.filter(it=>it.price>0),rest=loc.filter(it=>!(it.price>0));
+  const ids=prov.map(it=>{it.id=uid();it.pending=!NOAI;it.unclear=!NOAI;items.push(it);return it.id});
+  $("heard").textContent="⏳ "+s;if(prov.length)render();
+  let r=null;try{r=await ask(s,"quick")}catch(e){}
+  const fail=m=>{$("heard").textContent=m;items.forEach(it=>{if(ids.includes(it.id))delete it.pending});rest.forEach(it=>{it.unclear=true;items.push(it)});render()};
+  if(!r)return fail(NOAI?"✓ "+s:"Claude se rabta nahi hua. Saade tareeqe se add kiya, nishan wali rows check karein.");
+  let bd=build(r,s);
+  if(bd.miss.length){$("heard").textContent="⏳ Dobara check: "+s;let r2=null;try{r2=await ask(s,"default")}catch(e){}
+    if(r2){const b2=build(r2,s);if(b2.miss.length<=bd.miss.length){r=r2;bd=b2}}}
+  if(r.customer&&!$("cust").value.trim())$("cust").value=String(r.customer).trim();
+  const add=bd.add,miss=bd.miss,mine=items.filter(it=>ids.includes(it.id));
+  if(!add.length||mine.some(it=>it.touched)){mine.forEach(it=>delete it.pending);$("heard").textContent="✓ "+s;render();return}
+  if(miss.length)add.forEach(a=>a.unclear=true);
+  add.forEach(a=>delete a._n);
+  const pos=items.findIndex(it=>ids.includes(it.id));
+  items=items.filter(it=>!ids.includes(it.id));
+  items.splice(pos<0?items.length:Math.min(pos,items.length),0,...add);
+  $("heard").textContent=miss.length?"⚠ Bolay hue number ("+miss.join(", ")+") bill se match nahi hue, rows check karein.":"✓ "+s;
+  render()}
+function tr(name,lang){const k=name.toLowerCase(),e=D.find(d=>d[0]===k||d[1]===k);if(!e)return name;if(lang==="ur")return e[1];if(lang==="en")return e[2];return e[1]+" / "+e[2]}
+function trI(it,L){if(it.ur&&it.en&&it.name===it.orig)return L==="ur"?it.ur:L==="en"?it.en:it.ur+" / "+it.en;return tr(it.name,L)}
+function sum(a){return r2(a.reduce((t,it)=>t+r2(it.qty*it.price),0))}
+function mk(type,val,label,cls){const i=document.createElement("input");i.type=type;i.value=val;i.setAttribute("aria-label",label);if(type==="number"){i.step="any";i.inputMode="decimal"}else i.dir="auto";if(cls)i.className=cls;return i}
+function lab(txt,el,cls){const l=document.createElement("label");l.className=cls;l.append(txt,el);return l}
+function render(){
+  const R=$("rows"),old=shown;R.textContent="";
+  items.forEach((it,i)=>{const d=document.createElement("div");d.className="it"+(i>=old?" newrow":"")+(it.pending?" pend":"");
+    const nm=mk("text",it.name,"Item ka naam");nm.placeholder="Item ka naam";if(it.unclear)nm.classList.add("unc");
+    const q=mk("number",it.qty,"Miqdar"),p=mk("number",it.price,"Rate");
+    const lt=document.createElement("div");lt.className="lt";const sm=document.createElement("small");sm.textContent="Rakam";const v=document.createElement("span");v.className="lv";lt.append(v);
+    const x=document.createElement("button");x.className="f-x";x.textContent="✕";x.setAttribute("aria-label","Row hatayein");
+    const clr=()=>{it.unclear=false;nm.classList.remove("unc")};
+    nm.oninput=()=>{it.name=nm.value;it.touched=true;clr();bill()};q.oninput=()=>{it.qty=+q.value;it.touched=true;clr();bill()};p.oninput=()=>{it.price=+p.value;it.touched=true;clr();bill()};
+    x.onclick=()=>{snap();items.splice(i,1);render()};
+    
+    d.append(nm,q,p,lt,x);R.append(d)});
+  shown=items.length;$("empty").hidden=items.length>0;$("hd").hidden=!items.length;bill()}
+function prof(){return curProf||{shop:$("shop").value,owner:$("owner").value,desc:$("desc").value,sphone:$("sphone").value,greet:$("greet").value}}
+function cur(){return{...prof(),cust:$("cust").value,cphone:$("cphone").value,date:curDate||new Date().toLocaleString(),items,total:sum(items)}}
+function bill(){const t=sum(items);
+  document.querySelectorAll(".lv").forEach((c,i)=>{const it=items[i];if(it)c.textContent=r2(it.qty*it.price)});
+  const T=$("total");T.textContent="Total: "+t;if(lastTot!==null&&t!==lastTot){T.classList.remove("bump");void T.offsetWidth;T.classList.add("bump")}lastTot=t;
+  $("bill").textContent=items.length?waText(cur()).replace(/\*/g,""):"Items add karein to bill yahan banega.";$("bill").className=items.length?"":"mut"}
+function waText(r){const L=$("bl").value,t=[];
+  t.push("*"+(r.shop||"Dukaan")+"*");if(r.desc)t.push(r.desc);if(r.owner)t.push("Malik: "+r.owner);if(r.sphone)t.push("Phone: "+r.sphone);
+  t.push("────────────","Bill: "+r.date);if(r.cust)t.push("Gahak: "+r.cust);t.push("");
+  r.items.forEach((it,i)=>{const a=r2(it.qty*it.price);t.push((i+1)+". "+(trI(it,L)||"—")+(it.unit?" ("+it.unit+")":"")+"\n    "+it.qty+" × "+it.price+" = "+a)});
+  t.push("────────────","*Total: Rs "+r.total+"*");if(r.greet)t.push("","🌹 "+r.greet);return t.join("\n")}
+function waNum(p){let d=(p||"").replace(/\D/g,"");const cc=($("cc").value||"92").replace(/\D/g,"")||"92";
+  if(d.startsWith("00"))d=d.slice(2);else if(d.startsWith("0"))d=cc+d.slice(1);else if(cc==="92"&&d.length===10&&d[0]==="3")d="92"+d;return d}
+function sendWA(r){const m=$("wamsg");m.textContent="";const n=waNum(r.cphone);
+  if(r.cphone&&r.cphone.trim()&&(n.length<10||n.length>15)){m.textContent="Gahak ka number theek nahi lag raha ("+r.cphone+"). Dobara dekhein.";m.scrollIntoView({block:"nearest"});return}
+  const url="https://wa.me/"+n+"?text="+encodeURIComponent(waText(r));
+  const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+  m.append("WhatsApp nahi khula? ");const l=document.createElement("a");l.href=url;l.target="_blank";l.rel="noopener";l.textContent="Yahan dabayein";m.append(l);m.scrollIntoView({block:"nearest"})}
+function persist(){try{localStorage.setItem("bills",JSON.stringify(bills));$("hnote").textContent=""}catch(e){$("hnote").textContent="— mehfooz nahi ho saka"}}
+function mode(){const e=curId!==null;$("edbar").hidden=!e;$("edbar").textContent=e?"✏️ Purana bill edit ho raha hai (dukaan ki tafseel us waqt wali hi rahegi). Tabdeeli ke baad neeche ✅ Tabdeeli dabayein.":"";$("save").textContent=e?"✅ Tabdeeli":"✅ Mehfooz karein";$("cedit").hidden=!e}
+function reset(){items=[];prev=null;curId=null;curDate="";curProf=null;$("cust").value="";$("cphone").value="";render();mode()}
+function flashTop(){const f=document.querySelector("#hist .hist");if(f){f.classList.add("flash");setTimeout(()=>f.classList.remove("flash"),900)}}
+function editBill(id){const b=bills.find(x=>x.id===id);if(!b)return;items=JSON.parse(JSON.stringify(b.items));prev=null;$("cust").value=b.cust||"";$("cphone").value=b.cphone||"";curId=id;curDate=b.date;curProf={shop:b.shop||"",owner:b.owner||"",desc:b.desc||"",sphone:b.sphone||"",greet:b.greet||""};render();mode();window.scrollTo({top:0,behavior:"smooth"})}
+function renderHist(){const h=$("hist");h.textContent="";
+  if(!bills.length){const m=document.createElement("div");m.className="mut";m.textContent="Abhi koi bill mehfooz nahi.";h.append(m);return}
+  bills.forEach(b=>{const d=document.createElement("div");d.className="hist";
+    const l=document.createElement("div"),t=document.createElement("b");t.textContent=(b.cust||b.shop||"Dukaan")+" — "+b.total;const s=document.createElement("span");s.className="mut";s.textContent=b.date+(b.edited?" (edit hua)":"")+", "+b.items.length+" items";l.append(t,s);
+    const r=document.createElement("div");r.className="row";
+    const w=document.createElement("button");w.className="wa";w.textContent="WhatsApp";w.onclick=()=>sendWA(b);
+    const e=document.createElement("button");e.textContent="✏️ Edit";e.onclick=()=>editBill(b.id);
+    const x=document.createElement("button");x.className="danger";x.textContent="🗑 Delete";let armed=0;
+    x.onclick=()=>{if(!armed){armed=1;x.textContent="Pakka delete?";setTimeout(()=>{armed=0;x.textContent="🗑 Delete"},3000)}else{bills=bills.filter(z=>z.id!==b.id);if(curId===b.id)reset();persist();renderHist()}};
+    const av=document.createElement("div");av.className="av";av.textContent=((b.cust||b.shop||"D").trim()[0]||"D").toUpperCase();const mid=document.createElement("div");mid.className="mid";mid.append(av,l);
+    r.append(w,e,x);d.append(mid,r);h.append(d)})}
+$("add").onclick=()=>{addText($("txt").value);$("txt").value=""};
+$("txt").onkeydown=e=>{if(e.key==="Enter"){addText($("txt").value);$("txt").value=""}};
+$("blank").onclick=()=>{snap();items.push({name:"",qty:1,unit:"",price:0});render()};
+$("undo").onclick=()=>{if(prev===null)return;try{items=JSON.parse(prev);prev=null;render()}catch(e){}};
+let clrArm=0;$("clear").onclick=()=>{if(!items.length&&!$("cust").value.trim())return;if(!clrArm){clrArm=1;$("clear").textContent="Pakka clear?";setTimeout(()=>{clrArm=0;$("clear").textContent="🗑 Clear"},3000)}else{clrArm=0;$("clear").textContent="🗑 Clear";reset()}};
+$("cedit").onclick=reset;
+$("save").onclick=()=>{if(!items.length)return;const old=bills.find(b=>b.id===curId);const rec={id:curId??Date.now(),...prof(),cust:$("cust").value,cphone:$("cphone").value,date:old?old.date:new Date().toLocaleString(),edited:!!old,items:JSON.parse(JSON.stringify(items)),total:sum(items)};const i=bills.findIndex(b=>b.id===rec.id);if(i>=0)bills[i]=rec;else bills.unshift(rec);persist();reset();renderHist();flashTop()};
+$("wa").onclick=()=>{if(items.length)sendWA(cur())};
+$("bl").onchange=bill;$("cust").oninput=bill;
+$("prt").onclick=()=>window.print();
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("bill").textContent);$("copy").textContent="Copied ✓"}catch(e){$("copy").textContent="Copy nahi hua"}setTimeout(()=>$("copy").textContent="Copy",1500)};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,DK=null,dOn=false;
+(async()=>{try{DK=window.claude?await claude.use("dictation"):null}catch(e){DK=null}
+  if(DK){DK.onPartial(({text})=>{$("heard").textContent=text});DK.onFinal(({text})=>{$("heard").textContent=text;addText(text)});DK.onState(({state})=>{dOn=state==="listening";$("mic").classList.toggle("on",dOn);$("mic").textContent=dOn?"⏹":"🎤"})}})();
+const NOMIC="Is jagah mic nahi chalta. Likh kar add karein, ya Chrome / Claude app mein kholein.";
+function startSR(local){
+  rec=new SR();if(local)rec.processLocally=true;rec.lang=$("sl").value;rec.interimResults=true;rec.continuous=true;
+  rec.onstart=()=>{$("mic").classList.add("on");$("mic").textContent="⏹"};
+  rec.onresult=e=>{let f="",im="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)f+=t;else im+=t}$("heard").textContent=f||im;if(f)addText(f)};
+  rec.onerror=e=>{$("heard").textContent=(e.error==="not-allowed"||e.error==="service-not-allowed")?NOMIC:e.error==="language-not-supported"?OFFMSG:"Mic error: "+e.error};
+  rec.onend=()=>{rec=null;$("mic").classList.remove("on");$("mic").textContent="🎤"};
+  rec.start()}
+const OFFMSG="Internet nahi hai. Awaaz ke liye internet chahiye. Likh kar add karein, wo bina internet ke bhi chalta hai.";
+function localMic(){$("heard").textContent=OFFMSG}
+$("mic").onclick=()=>{
+  if(!navigator.onLine&&!dOn&&!rec){localMic();return}
+  if(DK){if(dOn){DK.stop()}else{DK.start().catch(e=>{$("heard").textContent=(e&&e.code==="not_granted")?"Mic ki ijazat nahi mili. Neeche likh kar add karein.":"Mic shuru nahi hua: "+((e&&e.code)||"error")})}return}
+  if(!SR){$("heard").textContent=NOMIC;return}
+  if(rec){rec.stop();return}
+  startSR(false)};
+$("bkb").onclick=async()=>{const data=JSON.stringify({v:1,bills},null,1);$("bk").value=data;
+  try{const d=await claude.use("downloads");if(d){await d.save({filename:"bills-backup.json",data});$("bkmsg").textContent="Backup file save ho gayi. Text neeche bhi hai.";return}}catch(e){}
+  try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download="bills-backup.json";document.body.appendChild(a);a.click();a.remove();$("bkmsg").textContent="Backup file download ho gayi. Text neeche bhi hai."}catch(e){$("bkmsg").textContent="Neeche wala text poora copy karke kahin mehfooz kar lein (maslan WhatsApp par apne aap ko bhej dein)."}};
+$("bkf").onchange=async e=>{const f=e.target.files[0];if(f){$("bk").value=await f.text();$("bkmsg").textContent="File parh li. Ab Restore dabayein."}};
+$("rst").onclick=()=>{let msg;try{const o=JSON.parse($("bk").value);if(!o||!Array.isArray(o.bills))throw 0;let n=0;o.bills.forEach(b=>{if(b&&b.id&&Array.isArray(b.items)&&!bills.some(x=>x.id===b.id)){bills.push(b);n++}});bills.sort((a,b)=>b.id-a.id);persist();renderHist();msg=n+" bill wapas aa gaye."}catch(e){msg="Backup ka text theek nahi hai."}$("bkmsg").textContent=msg};
+const PF=["shop","owner","desc","sphone","greet","cc"];
+try{bills=JSON.parse(localStorage.getItem("bills")||"[]");if(!Array.isArray(bills))bills=[]}catch(e){bills=[]}
+let p0={};try{p0=JSON.parse(localStorage.getItem("profile")||"{}")}catch(e){}
+PF.forEach(k=>{if(p0[k]!==undefined)$(k).value=p0[k]});
+if(p0.greet===undefined)$("greet").value="Shukriya! Hamari dukaan par tashreef lane ka. Allah Hafiz, dobara zaroor tashreef layein.";
+if(p0.cc===undefined)$("cc").value="92";
+PF.forEach(k=>$(k).addEventListener("input",()=>{try{localStorage.setItem("profile",JSON.stringify(Object.fromEntries(PF.map(z=>[z,$(z).value]))))}catch(e){}bill()}));
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("button");if(!b)return;const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)*2,x=document.createElement("span");x.className="rp";x.style.cssText="width:"+s+"px;height:"+s+"px;left:"+(e.clientX-r.left-s/2)+"px;top:"+(e.clientY-r.top-s/2)+"px";b.appendChild(x);setTimeout(()=>x.remove(),600)});
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();renderHist();
+</script>
+</body>
+</html>
